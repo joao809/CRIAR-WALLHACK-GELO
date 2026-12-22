@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b08">
+
+<title>CRIAR GELO WALLHACK | FREEZA MOBILE</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#050b08;
+    color:#fff;
+    font-family:Arial,Helvetica,sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+    linear-gradient(rgba(0,255,120,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,120,.035) 1px,transparent 1px);
+    background-size:35px 35px;
+    pointer-events:none;
+    z-index:-1;
+}
+
+.glow{
+    position:fixed;
+    width:300px;
+    height:300px;
+    background:#00ff7830;
+    filter:blur(120px);
+    border-radius:50%;
+    top:10%;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:-1;
+}
+
+header{
+    padding:22px 15px;
+    text-align:center;
+    border-bottom:1px solid #00ff7830;
+    background:#07110b;
+}
+
+.logo{
+    font-size:23px;
+    font-weight:900;
+    letter-spacing:2px;
+    color:#00ff80;
+    text-shadow:0 0 15px #00ff8060;
+}
+
+.logo span{
+    color:white;
+}
+
+.subtitle{
+    color:#8baf99;
+    font-size:11px;
+    margin-top:7px;
+    letter-spacing:2px;
+}
+
+.container{
+    width:92%;
+    max-width:650px;
+    margin:35px auto;
+}
+
+.hero{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.badge{
+    display:inline-block;
+    padding:8px 14px;
+    border:1px solid #00ff8050;
+    border-radius:30px;
+    color:#00ff80;
+    font-size:10px;
+    letter-spacing:2px;
+    margin-bottom:17px;
+}
+
+h1{
+    font-size:clamp(27px,7vw,42px);
+    font-weight:900;
+    line-height:1.15;
+}
+
+h1 span{
+    color:#00ff80;
+    text-shadow:0 0 20px #00ff8040;
+}
+
+.description{
+    color:#92a99a;
+    font-size:13px;
+    line-height:1.7;
+    margin-top:14px;
+}
+
+.card{
+    background:linear-gradient(145deg,#0d1b12,#08110b);
+    border:1px solid #00ff8030;
+    border-radius:18px;
+    padding:23px;
+    margin-bottom:20px;
+    box-shadow:0 10px 40px #0008;
+}
+
+.card-title{
+    font-size:15px;
+    font-weight:bold;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.card-title i{
+    color:#00ff80;
+    font-style:normal;
+    font-size:20px;
+}
+
+.upload{
+    border:2px dashed #00ff8050;
+    background:#00ff8008;
+    border-radius:14px;
+    padding:30px 15px;
+    text-align:center;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.upload:hover{
+    border-color:#00ff80;
+    background:#00ff8015;
+}
+
+.upload-icon{
+    font-size:38px;
+    margin-bottom:12px;
+}
+
+.upload strong{
+    display:block;
+    font-size:15px;
+    margin-bottom:9px;
+}
+
+.upload small{
+    color:#81988a;
+    font-size:11px;
+}
+
+input[type=file]{
+    display:none;
+}
+
+.file-info{
+    margin-top:15px;
+    color:#00ff80;
+    font-size:12px;
+    text-align:center;
+}
+
+button{
+    width:100%;
+    padding:16px;
+    border:0;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:1px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.process-btn{
+    margin-top:20px;
+    background:linear-gradient(90deg,#00b85a,#00ff80);
+    color:#031008;
+    box-shadow:0 0 20px #00ff8025;
+}
+
+.process-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 0 30px #00ff8050;
+}
+
+button:disabled{
+    opacity:.4;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.binary-screen{
+    background:#020805;
+    border:1px solid #00ff8040;
+    border-radius:13px;
+    padding:17px;
+    margin-top:18px;
+    min-height:120px;
+    overflow:hidden;
+}
+
+.binary-title{
+    color:#00ff80;
+    font-size:11px;
+    margin-bottom:12px;
+    letter-spacing:2px;
+}
+
+.binary{
+    color:#00ff8060;
+    font-family:monospace;
+    font-size:11px;
+    line-height:1.7;
+    word-break:break-all;
+    min-height:45px;
+}
+
+.status{
+    margin-top:15px;
+    font-size:12px;
+    color:#82978a;
+    line-height:1.7;
+}
+
+.status.success{
+    color:#00ff80;
+}
+
+.progress-bg{
+    height:6px;
+    background:#17251b;
+    border-radius:20px;
+    margin-top:15px;
+    overflow:hidden;
+}
+
+.progress{
+    width:0%;
+    height:100%;
+    background:#00ff80;
+    box-shadow:0 0 12px #00ff80;
+    transition:width .2s;
+}
+
+.download-btn{
+    display:none;
+    background:#00ff80;
+    color:#031008;
+    margin-top:18px;
+}
+
+.download-btn:hover{
+    box-shadow:0 0 25px #00ff8060;
+    transform:translateY(-2px);
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:20px;
+}
+
+.stat{
+    background:#07140c;
+    border:1px solid #00ff8025;
+    border-radius:10px;
+    padding:14px 5px;
+    text-align:center;
+}
+
+.stat strong{
+    display:block;
+    color:#00ff80;
+    font-size:22px;
+}
+
+.stat small{
+    display:block;
+    color:#82978a;
+    font-size:9px;
+    margin-top:5px;
+}
+
+.info{
+    color:#92a99a;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.info code{
+    color:#00ff80;
+    background:#00ff8010;
+    padding:3px 5px;
+    border-radius:4px;
+}
+
+footer{
+    text-align:center;
+    padding:30px 15px;
+    border-top:1px solid #00ff8020;
+    margin-top:40px;
+}
+
+footer strong{
+    color:#00ff80;
+    letter-spacing:2px;
+}
+
+footer p{
+    font-size:11px;
+    color:#81988a;
+    margin-top:10px;
+}
+
+.youtube{
+    display:inline-block;
+    margin-top:18px;
+    padding:12px 20px;
+    border:1px solid #00ff8050;
+    border-radius:8px;
+    color:#00ff80;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.youtube:hover{
+    background:#00ff8015;
+}
+
+@media(max-width:400px){
+    .card{padding:17px;}
+    .stats{gap:6px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+
+<header>
+    <div class="logo">FREEZA <span>MOBILE</span></div>
+    <div class="subtitle">TECNOLOGIA • PERSONALIZAÇÃO • INOVAÇÃO</div>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <div class="badge">● SISTEMA DE PROCESSAMENTO AUTOMÁTICO</div>
+
+    <h1>CRIAR GELO<br><span>WALLHACK</span></h1>
+
+    <p class="description">
+        Ferramenta de processamento de arquivos BOX COLLIDERS.
+        Selecione seus arquivos TXT e deixe o sistema realizar
+        automaticamente a alteração configurada.
+    </p>
+</section>
+
+<section class="card">
+
+    <div class="card-title">
+        <i>01</i> SELECIONAR ARQUIVOS
+    </div>
+
+    <label class="upload" for="files">
+        <div class="upload-icon">📂</div>
+
+        <strong>SELECIONAR BOX COLLIDERS</strong>
+
+        <small>
+            Clique aqui para selecionar seus arquivos .TXT
+        </small>
+    </label>
+
+    <input type="file" id="files" accept=".txt,text/plain" multiple>
+
+    <div class="file-info" id="fileInfo">
+        NENHUM ARQUIVO SELECIONADO
+    </div>
+
+    <button class="process-btn" id="processBtn" onclick="processFiles()">
+        ⚡ INICIAR PROCESSAMENTO
+    </button>
+
+</section>
+
+<section class="card">
+
+    <div class="card-title">
+        <i>02</i> CENTRAL DE PROCESSAMENTO
+    </div>
+
+    <div class="binary-screen">
+
+        <div class="binary-title">
+            SYSTEM TERMINAL // FREEZA MOBILE
+        </div>
+
+        <div class="binary" id="binary">
+            01000110 01010010 01000101 01000101 01011010 01000001
+            <br>
+            AGUARDANDO ARQUIVOS...
+        </div>
+
+        <div class="status" id="status">
+            Sistema aguardando inicialização.
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress" id="progress"></div>
+        </div>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <strong id="total">0</strong>
+            <small>ARQUIVOS</small>
+        </div>
+
+        <div class="stat">
+            <strong id="modified">0</strong>
+            <small>MODIFICADOS</small>
+        </div>
+
+        <div class="stat">
+            <strong id="success">0</strong>
+            <small>CONCLUÍDOS</small>
+        </div>
+
+    </div>
+
+    <button class="download-btn" id="downloadBtn" onclick="downloadZip()">
+        ⬇ BAIXAR BOX COLLIDERS MODIFICADOS
+    </button>
+
+</section>
+
+<section class="card">
+
+    <div class="card-title">
+        <i>03</i> INFORMAÇÕES DA MODIFICAÇÃO
+    </div>
+
+    <div class="info">
+
+        O sistema procura automaticamente o seguinte padrão:
+
+        <br><br>
+
+        <code>1 bool m_Enabled = true</code>
+
+        <br><br>
+
+        Independentemente do número de identificação, a alteração
+        será aplicada somente ao comando correspondente.
+
+        <br><br>
+
+        <code>1 bool m_Enabled = false</code>
+
+        <br><br>
+
+        Os demais comandos e configurações dos arquivos permanecem
+        inalterados.
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+
+    <strong>FREEZA MOBILE</strong>
+
+    <p>
+        Criado por FREEZA MOBILE.<br>
+        Tecnologia e ferramentas digitais.
+    </p>
+
+    <a class="youtube"
+       href="https://youtube.com/@freezamobile?si=ZLkXGeYlkxEYDg8u"
+       target="_blank"
+       rel="noopener noreferrer">
+       ▶ ACESSAR CANAL DO YOUTUBE
+    </a>
+
+    <p style="margin-top:20px">
+        © 2026 FREEZA MOBILE — TODOS OS DIREITOS RESERVADOS.
+    </p>
+
+</footer>
+
+<script>
+
+let selectedFiles = [];
+let modifiedFiles = [];
+let zipFinal = null;
+
+const fileInput = document.getElementById("files");
+
+fileInput.addEventListener("change",function(){
+
+    selectedFiles = Array.from(this.files).filter(file =>
+        file.name.toLowerCase().endsWith(".txt")
+    );
+
+    document.getElementById("fileInfo").textContent =
+        selectedFiles.length + " ARQUIVO(S) TXT SELECIONADO(S)";
+
+    document.getElementById("total").textContent =
+        selectedFiles.length;
+
+    document.getElementById("modified").textContent = "0";
+    document.getElementById("success").textContent = "0";
+
+    modifiedFiles = [];
+    zipFinal = null;
+
+    document.getElementById("downloadBtn").style.display="none";
+    document.getElementById("progress").style.width="0%";
+
+    document.getElementById("status").textContent =
+        "Arquivos carregados. Pronto para iniciar.";
+
+    document.getElementById("binary").innerHTML =
+        "01000110 01010010 01000101 01000101 01011010 01000001";
+
+});
+
+function sleep(ms){
+    return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function updateBinary(){
+
+    let result="";
+
+    for(let i=0;i<150;i++){
+        result+=Math.random()>0.5?"1":"0";
+
+        if(i%8===7) result+=" ";
+    }
+
+    document.getElementById("binary").textContent=result;
+
+}
+
+async function processFiles(){
+
+    if(selectedFiles.length===0){
+        alert("Selecione pelo menos um arquivo .TXT!");
+        return;
+    }
+
+    if(typeof JSZip==="undefined"){
+        alert("Não foi possível carregar o sistema ZIP. Verifique sua conexão.");
+        return;
+    }
+
+    const btn=document.getElementById("processBtn");
+
+    btn.disabled=true;
+
+    modifiedFiles=[];
+    zipFinal=new JSZip();
+
+    document.getElementById("downloadBtn").style.display="none";
+
+    const status=document.getElementById("status");
+    const progress=document.getElementById("progress");
+
+    let altered=0;
+    let completed=0;
+
+    status.className="status";
+    status.textContent="Inicializando processamento...";
+
+    for(let i=0;i<selectedFiles.length;i++){
+
+        const file=selectedFiles[i];
+
+        updateBinary();
+
+        status.textContent=
+            "Processando arquivo "+(i+1)+" de "+selectedFiles.length+
+            ": "+file.name;
+
+        try{
+
+            let content=await file.text();
+
+            // Procura o comando independentemente da numeração.
+            // Altera somente quando o valor atual é true.
+
+            const regex=/^(\s*\d+\s+bool\s+m_Enabled\s*=\s*)true(\s*)$/gm;
+
+            let changes=0;
+
+            const newContent=content.replace(regex,function(match,prefix,suffix){
+
+                changes++;
+
+                return prefix+"false"+suffix;
+
+            });
+
+            // Preserva arquivos sem correspondência.
+
+            const output=changes>0 ? newContent : content;
+
+            // Mantém o caminho original quando foi selecionada
+            // uma pasta inteira em um navegador compatível.
+
+            const filePath=file.webkitRelativePath || file.name;
+
+            zipFinal.file(filePath,output);
+
+            modifiedFiles.push({
+                name:filePath,
+                changes:changes
+            });
+
+            if(changes>0){
+                altered++;
+            }
+
+            completed++;
+
+        }catch(error){
+
+            console.error(error);
+
+            status.textContent=
+                "Erro ao processar: "+file.name;
+
+        }
+
+        document.getElementById("modified").textContent=altered;
+
+        document.getElementById("success").textContent=completed;
+
+        progress.style.width=
+            ((i+1)/selectedFiles.length*100)+"%";
+
+        await sleep(120);
+
+    }
+
+    updateBinary();
+
+    if(completed===0){
+
+        status.textContent="Nenhum arquivo foi processado com sucesso.";
+
+        btn.disabled=false;
+
+        return;
+    }
+
+    status.className="status success";
+
+    status.textContent=
+        "✓ PROCESSAMENTO CONCLUÍDO! "+
+        altered+" arquivo(s) com alterações aplicadas. "+
+        (completed-altered)+" arquivo(s) sem alterações necessárias.";
+
+    document.getElementById("downloadBtn").style.display="block";
+
+    btn.disabled=false;
+
+}
+
+async function downloadZip(){
+
+    if(!zipFinal){
+        alert("Nenhum arquivo processado!");
+        return;
+    }
+
+    const button=document.getElementById("downloadBtn");
+
+    button.disabled=true;
+
+    button.textContent="GERANDO ARQUIVO ZIP...";
+
+    try{
+
+        const blob=await zipFinal.generateAsync({
+            type:"blob",
+            compression:"DEFLATE",
+            compressionOptions:{
+                level:6
+            }
+        });
+
+        const url=URL.createObjectURL(blob);
+
+        const link=document.createElement("a");
+
+        link.href=url;
+
+        link.download="BOX COLLIDERS MODIFICADOS.zip";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(()=>URL.revokeObjectURL(url),10000);
+
+        button.textContent="✓ DOWNLOAD INICIADO!";
+
+    }catch(error){
+
+        console.error(error);
+
+        alert("Erro ao gerar o arquivo ZIP.");
+
+        button.textContent="⬇ BAIXAR BOX COLLIDERS MODIFICADOS";
+
+    }
+
+    button.disabled=false;
+
+}
+
+</script>
+
+</body>
+</html>
